@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+
+:root {
+  color-scheme: light;
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --sunken: #f1f1ee;
+  --hover: #ecece8;
+  --line: #e6e5e0;
+  --line-strong: #cfcec7;
+  --ink: #1d1d1b;
+  --ink-2: #5d5c57;
+  --ink-3: #74736c;
+  --primary: #1d1d1b;
+  --on-primary: #ffffff;
+  --now: #d13c2f;
+  --danger: #b92f23;
+  --warn-bg: #fdf3dc;
+  --warn-ink: #7a5200;
+  --good: #1c7a3a;
+  --focus: #257de0;
+  --tint: 13%;
+  --edge: 34%;
+  --c-blue: #257de0; --c-orange: #f47230; --c-aqua: #00b894; --c-yellow: #f2a600;
+  --c-magenta: #ee7fac; --c-green: #008a17; --c-violet: #6a4ce2; --c-red: #ec4647; --c-gray: #9a9990;
+}
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --bg: #141413;
+  --surface: #1b1b1a;
+  --sunken: #232322;
+  --hover: #2c2c2a;
+  --line: #2d2d2b;
+  --line-strong: #4a4a46;
+  --ink: #efeeea;
+  --ink-2: #b1b0a9;
+  --ink-3: #93928b;
+  --primary: #efeeea;
+  --on-primary: #1b1b1a;
+  --now: #ff6b5c;
+  --danger: #ff8072;
+  --warn-bg: #35290f;
+  --warn-ink: #f0c46a;
+  --good: #5cc77d;
+  --focus: #5ba5f5;
+  --tint: 20%;
+  --edge: 42%;
+  --c-blue: #338ced; --c-orange: #e76624; --c-aqua: #00a888; --c-yellow: #d28e05;
+  --c-magenta: #e24d8b; --c-green: #0aac23; --c-violet: #9887ef; --c-red: #eb6263; --c-gray: #7f7e77;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-now: var(--now);
+  --color-danger: var(--danger);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-ink: var(--warn-ink);
+  --color-good: var(--good);
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  button:not(:disabled), select, [role='button'], label:has(input[type='checkbox']) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.38); }
+  h1, h2, h3 { text-wrap: balance; }
+}
+@layer components {
+  .field { @apply h-9 w-full min-w-0 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-ink placeholder:text-ink-3 disabled:opacity-55; }
+  textarea.field { @apply h-auto py-2 leading-snug; }
+  .num { font-variant-numeric: tabular-nums; }
+  .block-tint {
+    background: color-mix(in oklab, var(--c) var(--tint), var(--surface));
+    border-color: color-mix(in oklab, var(--c) var(--edge), var(--surface));
+  }
+  .hatch { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in oklab, var(--c) 14%, transparent) 5px 6px); }
+}
+@media (max-width: 640px) { .field { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
