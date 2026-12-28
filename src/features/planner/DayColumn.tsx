@@ -47,7 +47,7 @@ export function DayColumn({ date, range, px, now, compact }: { date: DateKey; ra
     const start = clamp(Math.floor(((e.clientY - top) / px + range.from) / STEP) * STEP, range.from, range.to - STEP)
     const next = day.find((t) => t.start > start)
     const duration = clamp((next?.start ?? range.to) - start, STEP, 60)
-    useUI.getState().open({ kind: 'task', isNew: true, task: newTask({ date, start, duration }) })
+    useUI.getState().open({ kind: 'task', isNew: true, task: newTask({ date, start, duration, categoryId: useData.getState().categories[0].id }) })
   }
   const hours = Array.from({ length: Math.floor((range.to - range.from) / 30) + 1 }, (_, i) => range.from + i * 30)
 

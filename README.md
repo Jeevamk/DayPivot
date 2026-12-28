@@ -21,6 +21,7 @@ npm run dev        # http://localhost:5173
 
 ## Using it
 
+- **First visit:** start empty, or with an example timetable you can edit. Templates and categories are in Settings.
 - **Move:** drag a block. Drop it on a date in the strip above the calendar to change day, or on the Backlog in the side panel to unschedule it. On touch, press and hold first.
 - **Resize:** drag a block's bottom edge. Everything snaps to 15 minutes.
 - **Keyboard:** focus a block, then Space to pick up, arrows to move (left and right change the day), Enter to drop, Escape to cancel. Enter opens the task. Ctrl/Cmd+Z undoes, with Shift to redo.

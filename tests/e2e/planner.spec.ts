@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { at, block, DATE, dragTo, expectNoOverlap, find, open, pointFor, saved, savedDay } from './helpers'
+import { at, block, DATE, dragTo, expectNoOverlap, find, open, openNew, pointFor, saved, savedDay } from './helpers'
+import { timetableData } from '../fixtures/timetable'
 
 const dialog = (page: import('@playwright/test').Page) => page.locator('dialog[open]')
 const errors: string[] = []
@@ -10,7 +11,7 @@ test.beforeEach(({ page }) => {
 })
 test.afterEach(() => expect(errors).toEqual([]))
 
-test('starts with the default timetable and a live time line', async ({ page }) => {
+test('starts with the saved timetable and a live time line', async ({ page }) => {
   await open(page)
   await expect(page.locator('[data-drop-day] [data-task]')).toHaveCount(12)
   const y = async () => (await page.locator('[data-now]').boundingBox())!.y
@@ -288,4 +289,31 @@ test('dragging near the edge scrolls the calendar and still lands correctly', as
   await page.mouse.up()
   expect(await page.locator('[data-scroller]').first().evaluate((el) => el.scrollTop)).toBeLessThan(400)
   await expect(dialog(page)).toContainText(ghost)
+})
+
+test('first visit: starting empty stores nothing until chosen, then stays chosen', async ({ page }) => {
+  await openNew(page)
+  await expect(page.getByRole('heading', { name: 'Welcome to DayPivot' })).toBeVisible()
+  expect(await saved(page)).toBeNull()
+  await page.getByRole('button', { name: /Start empty/ }).click()
+  await expect(page.locator('[data-drop-day]').first()).toBeVisible()
+  await expect(page.locator('[data-drop-day] [data-task]')).toHaveCount(0)
+  await page.getByLabel('New task title').fill('My own task')
+  await page.getByLabel('New task title').press('Enter')
+  await page.reload()
+  await expect(page.locator('[data-drop-backlog] [data-task="My own task"]')).toBeVisible()
+})
+
+test('first visit: the example timetable fills the day', async ({ page }) => {
+  await openNew(page)
+  await page.getByRole('button', { name: /Use an example timetable/ }).click()
+  await expect(block(page, 'Focused work')).toBeVisible()
+  await expectNoOverlap(page)
+})
+
+test('a plan saved under the old name still opens, without setup', async ({ page }) => {
+  await page.addInitScript((json) => localStorage.setItem('dayflow:data:v1', json), JSON.stringify(timetableData()))
+  await openNew(page)
+  await expect(block(page, 'SQL practice')).toBeVisible()
+  expect(await find(page, 'SQL practice')).toBeTruthy()
 })

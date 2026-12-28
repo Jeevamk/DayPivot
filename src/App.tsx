@@ -13,6 +13,7 @@ import { ConflictDialog } from './features/scheduling/ConflictDialog'
 import { MoveDialog } from './features/scheduling/MoveDialog'
 import { ReplanDialog } from './features/scheduling/ReplanDialog'
 import { SettingsView } from './features/settings/SettingsView'
+import { SetupView } from './features/setup/SetupView'
 import { TaskDialog } from './features/tasks/TaskDialog'
 import { WeekView } from './features/week/WeekView'
 import { useNow } from './hooks/useNow'
@@ -98,6 +99,11 @@ function Toasts() {
 
 export default function App() {
   useTheme()
+  const setup = useUI((s) => s.setup)
+  return setup ? <SetupView /> : <Workspace />
+}
+
+function Workspace() {
   const now = useNow(5000)
   useReminders(now)
   const today = toKey(new Date(now))
