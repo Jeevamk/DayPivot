@@ -10,7 +10,8 @@ src/
     recurrence.ts   preparing days from templates and repeating tasks
     analytics.ts    completion, planned/actual, streaks
     transfer.ts     JSON and CSV import/export, validation
-    seed.ts, sample.ts
+    seed.ts         what a new user starts with (empty or example)
+    sample.ts       made-up history for the reports
   data/        Repository interface and its localStorage implementation
   store/       useData (saved state and actions), useUI (transient state), history (undo)
   hooks/       clock, theme, reminders, downloads

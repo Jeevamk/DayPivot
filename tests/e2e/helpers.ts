@@ -1,12 +1,20 @@
 import { expect, type Page } from '@playwright/test'
+import { timetableData } from '../fixtures/timetable'
 
 export const DATE = '2026-12-28' // Monday
 type T = { id: string; title: string; date: string | null; start: number | null; duration: number; status: string; outcome: string | null; locked: boolean; rescheduledTo: string | null }
 export interface Saved { tasks: Record<string, T>; sessions: { taskId: string; start: number; end: number }[] }
 
-export async function open(page: Page, time = '11:00') {
+export async function openNew(page: Page, time = '11:00') {
   await page.clock.install({ time: new Date(`${DATE}T${time}:00+05:30`) })
   await page.goto('/')
+}
+/** Open as someone who already has a timetable. Reloads keep whatever was saved since. */
+export async function open(page: Page, time?: string) {
+  await page.addInitScript((json) => {
+    if (!localStorage.getItem('daypivot:data:v1')) localStorage.setItem('daypivot:data:v1', json)
+  }, JSON.stringify(timetableData()))
+  await openNew(page, time)
   await expect(page.locator('[data-drop-day]').first()).toBeVisible()
 }
 export const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('daypivot:data:v1')!)) as Promise<Saved>

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { repository } from '../data'
-import { createInitialData, newTask } from '../domain/seed'
+import { createInitialData, newTask, type Starter } from '../domain/seed'
 import { prepareDay, releaseUntouchedDays, tasksFromTemplate } from '../domain/recurrence'
 import { secondsOn } from '../domain/analytics'
 import { conflictsFor, hits, isScheduled, occupies, spanOf, tasksOn } from '../domain/scheduler'
@@ -320,11 +320,20 @@ export const useData = create<DataState>()((set, get) => {
 
 export const describeSlot = (s: Slot) => `${relDay(s.date, today())}, ${fmtTime(s.start)}`
 
+/** Finish first-run setup. Nothing is stored until this runs. */
+export function startWith(starter: Starter) {
+  const d = createInitialData(starter)
+  useData.setState({ ...d, ...prepareDay(d, today(), today()), undoStack: [], redoStack: [] })
+  useUI.setState({ setup: false })
+}
+
 /** Load saved data, then save after every change. */
 export async function connectStore() {
   const saved = await repository.load()
-  if (saved) useData.setState(saved)
-  useData.getState().ensureDay(today())
+  if (saved) {
+    useData.setState(saved)
+    useData.getState().ensureDay(today())
+  } else useUI.setState({ setup: true })
   let last = JSON.stringify(pickData(useData.getState()))
   let remote = false
   const save = (s: DataState) => {
@@ -339,11 +348,12 @@ export async function connectStore() {
     )
   }
   useData.subscribe(save)
-  repository.save(pickData(useData.getState())).catch(() => useUI.setState({ saveError: true }))
+  if (saved) repository.save(pickData(useData.getState())).catch(() => useUI.setState({ saveError: true }))
   repository.subscribe((data) => {
     remote = true
     last = JSON.stringify(data)
     useData.setState({ ...data, undoStack: [], redoStack: [] })
+    useUI.setState({ setup: false }) // set up in another tab
     remote = false
   })
 }

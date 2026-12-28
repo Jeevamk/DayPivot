@@ -94,7 +94,7 @@ export function PlannerView() {
   const add = () => {
     const base = date < today ? today : date
     const start = base === today ? clamp(Math.ceil(minutesOf(now) / 15) * 15, range.from, 1425) : range.from
-    open({ kind: 'task', isNew: true, task: newTask({ date: base, start, duration: Math.min(60, 1440 - start) }) })
+    open({ kind: 'task', isNew: true, task: newTask({ date: base, start, duration: Math.min(60, 1440 - start), categoryId: useData.getState().categories[0].id }) })
   }
   return (
     <div className="flex h-full min-w-0 flex-col">

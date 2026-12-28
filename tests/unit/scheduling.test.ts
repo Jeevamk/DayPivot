@@ -7,13 +7,15 @@ import {
 import { replan } from '../../src/domain/replan'
 import { dayStats, streak, unfinished } from '../../src/domain/analytics'
 import { fromCSV, parseData, toCSV } from '../../src/domain/transfer'
+import { sampleHistory } from '../../src/domain/sample'
+import { timetableData } from '../fixtures/timetable'
 import type { AppData, Plan, Slot, Task } from '../../src/domain/types'
 
 const DAY = '2026-12-28' // a Monday
 const at = (h: number, m = 0) => h * 60 + m
 const env = (h: number, m = 0): Env => ({ today: DAY, nowMin: at(h, m), dayStart: at(9, 30), dayEnd: at(22) })
 const setup = () => {
-  const d = createInitialData()
+  const d = timetableData()
   return { ...d, ...prepareDay(d, DAY, DAY)! } as AppData
 }
 const by = (tasks: Record<string, Task>, title: string) => Object.values(tasks).find((t) => t.title === title && t.date === DAY)!
@@ -34,8 +36,29 @@ const expectSound = (before: Record<string, Task>, after: Record<string, Task>) 
   for (const t of tasksOn(after, DAY)) expect(t.start % 15).toBe(0)
 }
 
-describe('default day', () => {
-  it('matches the requested timetable', () => {
+describe('starting data', () => {
+  it('empty plans nothing', () => {
+    const d = createInitialData('empty')
+    expect(d.templates).toEqual([])
+    expect(prepareDay(d, DAY, DAY)!.tasks).toEqual({})
+  })
+  it.each([['weekday', DAY], ['weekend', '2027-01-02']])('the example %s fits without overlaps and uses real categories', (_, date) => {
+    const d = createInitialData('example')
+    const day = tasksOn(prepareDay(d, date, DAY)!.tasks, date)
+    expect(day.length).toBeGreaterThan(0)
+    expect(overlapIds(day).size).toBe(0)
+    for (const t of day) expect(d.categories.map((c) => c.id)).toContain(t.categoryId)
+  })
+  it('sample history works with no templates and other categories', () => {
+    const d = { ...createInitialData('empty'), categories: [{ id: 'mine', name: 'Mine', color: 'red' as const }] }
+    const s = sampleHistory(d, DAY)
+    expect(s.sessions.length).toBeGreaterThan(0)
+    expect(new Set(Object.values(s.tasks).map((t) => t.categoryId))).toEqual(new Set(['mine']))
+  })
+})
+
+describe('fixture day', () => {
+  it('is a full timetable', () => {
     const day = tasksOn(setup().tasks, DAY)
     expect(day).toHaveLength(12)
     expect([day[0].start, day.at(-1)!.start + day.at(-1)!.duration]).toEqual([at(9, 30), at(22)])

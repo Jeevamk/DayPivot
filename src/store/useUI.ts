@@ -22,6 +22,8 @@ interface UIState {
   drag: DragState | null
   announcement: string
   saveError: boolean
+  /** This browser has no saved plan yet, so ask how to begin. */
+  setup: boolean
   setView: (view: View) => void
   setDate: (date: DateKey) => void
   open: (modal: Modal) => void
@@ -43,7 +45,7 @@ const savedView = (): View => {
 let nextToast = 1
 
 export const useUI = create<UIState>()((set, get) => ({
-  view: savedView(), date: toKey(new Date()), panelOpen: false, modal: null, toasts: [], drag: null, announcement: '', saveError: false,
+  view: savedView(), date: toKey(new Date()), panelOpen: false, modal: null, toasts: [], drag: null, announcement: '', saveError: false, setup: false,
   setView: (view) => {
     try { localStorage.setItem(VIEW_KEY, view) } catch { /* private mode */ }
     set({ view, panelOpen: false })
